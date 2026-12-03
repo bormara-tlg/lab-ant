@@ -125,6 +125,55 @@
       vendors: document.getElementById('vendors-list')
     };
 
+    // ---------- Theme ----------
+    // Dark is the default. The OS setting is ignored on purpose (TODO-231, AC-4).
+
+    var THEME_KEY = 'theme';
+    var DEFAULT_THEME = 'dark';
+    var themeToggle = document.getElementById('theme-toggle');
+    var theme = DEFAULT_THEME;
+
+    function storage() {
+      try {
+        return document.defaultView.localStorage;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function readTheme() {
+      try {
+        var value = storage().getItem(THEME_KEY);
+        return value === 'light' || value === 'dark' ? value : DEFAULT_THEME;
+      } catch (err) {
+        return DEFAULT_THEME;
+      }
+    }
+
+    function applyTheme(name) {
+      theme = name;
+      document.documentElement.setAttribute('data-theme', name);
+      if (themeToggle) {
+        // The label names the theme that the next click gives.
+        var next = name === 'dark' ? 'Light theme' : 'Dark theme';
+        themeToggle.textContent = next;
+        themeToggle.setAttribute('aria-label', next);
+      }
+    }
+
+    applyTheme(readTheme());
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', function () {
+        applyTheme(theme === 'dark' ? 'light' : 'dark');
+        try {
+          storage().setItem(THEME_KEY, theme);
+        } catch (err) {
+          // Storage is blocked. The theme still changes for this page view.
+        }
+      });
+    }
+
     var state = {
       today: null,
       from: null,
